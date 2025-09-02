@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream API - Apache Kafka</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>Kafka Stream API</h1>
+            <p>Master real-time stream processing and data filtering with Kafka Streams</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <div class="nav-content">
+                <a href="index.html" class="nav-item">Home</a>
+                <a href="topic-creation.html" class="nav-item">Topic Creation</a>
+                <a href="producer-api.html" class="nav-item">Producer API</a>
+                <a href="configuration.html" class="nav-item">Configuration</a>
+                <a href="stream-api.html" class="nav-item active">Stream API</a>
+                <a href="advanced-concepts.html" class="nav-item">Advanced Concepts</a>
+                <a href="mcq-answers.html" class="nav-item">MCQ Practice</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            
+            <!-- What is Stream API Section -->
+            <section class="section">
+                <h2>What is Kafka Stream API?</h2>
+                
+                <p>Stream API is used to create simple applications and process Kafka data streams. It provides a client library with classes to:</p>
+                <ul>
+                    <li><strong>Process the stream:</strong> Transform and filter data in real-time</li>
+                    <li><strong>Split the stream into two:</strong> Route data based on conditions</li>
+                    <li><strong>Join two streams:</strong> Combine data from multiple sources</li>
+                </ul>
+
+                <div class="alert alert-info">
+                    <strong>💡 What makes Kafka Streams powerful?</strong>
+                    Kafka Streams is a powerful library that lets you build real-time stream processing applications. Think of it as a pipeline where data flows through various transformations as it arrives.
+                </div>
+
+                <h3>Real-World Use Case</h3>
+                <p>In our example, we'll filter clickstream data where SessionTime is less than 30 seconds and write the filtered records to a new topic for further processing.</p>
+            </section>
+
+            <!-- Complete Stream Processing Flow -->
+            <section class="section">
+                <h2>Complete Stream Processing Flow</h2>
+
+                <h3>Step 1: Create New Topic for Filtered Data</h3>
+                <p>First, we need a destination topic to store our filtered results.</p>
+
+                <div class="command-block">
+                    <code># Creating topic for cleansed/filtered records
+bin/kafka-topics.sh --create --zookeeper localhost:2181 --replication-factor 1 --partitions 1 --topic CleansedYouBuyyClickStreamData</code>
+                </div>
+
+                <div class="alert alert-success">
+                    <strong>Purpose:</strong> This topic will store only the filtered records where SessionTime > 30 seconds.
+                </div>
+
+                <h3>Step 2 & 3: Filter Records and Write to New Topic</h3>
+                <p>Now we'll create a Java application that reads from the input topic, filters the data, and writes to the output topic.</p>
+            </section>
+
+            <!-- Complete Java Stream Code -->
+            <section class="section">
+                <h2>Complete Java Stream Processing Code</h2>
+
+                <div class="code-block">
+                    <code>package com.project.kafka.StreamPackage;
+import java.util.Properties;
+import org.apache.kafka.common.serialization.Serdes;
+import org.apache.kafka.common.utils.Bytes;
+import org.apache.kafka.streams.KafkaStreams;
+import org.apache.kafka.streams.StreamsBuilder;
+import org.apache.kafka.streams.StreamsConfig;
+import org.apache.kafka.streams.kstream.KStream;
+import org.apache.kafka.streams.kstream.KTable;
+import org.apache.kafka.streams.kstream.ValueMapper;
+import org.apache.kafka.streams.kstream.KeyValueMapper;
+import org.apache.kafka.streams.kstream.Materialized;
+import org.apache.kafka.streams.kstream.Predicate;
+import org.apache.kafka.streams.kstream.Produced;
+import org.apache.kafka.streams.state.KeyValueStore;
+
+public class FilterStream {
+    public static void main(final String[] args) throws Exception {
+        
+        // Create configuration object with all parameters set
+        Properties clickStreamConfig = new Properties();
+        clickStreamConfig.put(StreamsConfig.APPLICATION_ID_CONFIG, "ClickStreamAnalysis");
+        clickStreamConfig.put(StreamsConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        clickStreamConfig.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.String().getClass());
+        clickStreamConfig.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.String().getClass());
+        
+        // Create a stream builder
+        StreamsBuilder clickStreamBuilder = new StreamsBuilder();
+        
+        // Stream the messages from the specified Topic
+        KStream&lt;String, String&gt; StreamData = clickStreamBuilder.stream(args[0]);
+        
+        // Perform filter operation on SessionTime parameter
+        KStream&lt;String, String&gt; FilteredRecords = StreamData.filter(
+                new Predicate&lt;String, String&gt;() {
+                    // Filter the records where SessionTime is less than 30 seconds
+                    public boolean test(String Key, String Value) {
+                        String[] SplitValues = Value.split(",");
+                        int SessionTime = Integer.parseInt(SplitValues[4]);
+                        return SessionTime &gt; 30;
+                    }
+                }
+        );
+        
+        // Write filtered records to a new topic
+        FilteredRecords.to(args[1]);
+                   
+        System.out.println("Cleansing the records is complete");
+        
+        // Create KafkaStreams object and start the process
+        KafkaStreams streams = new KafkaStreams(clickStreamBuilder.build(), clickStreamConfig);
+        streams.start();
+    }
+}</code>
+                </div>
+            </section>
+
+            <!-- Code Breakdown Section -->
+            <section class="section">
+                <h2>Code Breakdown</h2>
+
+                <h3>1. Configuration Setup</h3>
+                <div class="code-block">
+                    <code>Properties clickStreamConfig = new Properties();
+clickStreamConfig.put(StreamsConfig.APPLICATION_ID_CONFIG, "ClickStreamAnalysis");
+clickStreamConfig.put(StreamsConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+clickStreamConfig.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.String().getClass());
+clickStreamConfig.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.String().getClass());</code>
+                </div>
+
+                <h4>What each property does:</h4>
+                <ul>
+                    <li><span class="inline-code">APPLICATION_ID_CONFIG</span>: Unique identifier for this stream application</li>
+                    <li><span class="inline-code">BOOTSTRAP_SERVERS_CONFIG</span>: Kafka broker location (same as producer)</li>
+                    <li><span class="inline-code">DEFAULT_KEY_SERDE_CLASS_CONFIG</span>: How to serialize/deserialize keys (String format)</li>
+                    <li><span class="inline-code">DEFAULT_VALUE_SERDE_CLASS_CONFIG</span>: How to serialize/deserialize values (String format)</li>
+                </ul>
+
+                <div class="alert alert-info">
+                    <strong>What are SerDes?</strong> SerDes (Serializer-Deserializer) tell Kafka how to convert objects to bytes and back. String SerDes work with text data.
+                </div>
+
+                <h3>2. Stream Processing Logic</h3>
+                <div class="code-block">
+                    <code>// Create stream builder
+StreamsBuilder clickStreamBuilder = new StreamsBuilder();
+
+// Stream messages from input topic
+KStream&lt;String, String&gt; StreamData = clickStreamBuilder.stream(args[0]);
+
+// Filter operation
+KStream&lt;String, String&gt; FilteredRecords = StreamData.filter(
+    new Predicate&lt;String, String&gt;() {
+        public boolean test(String Key, String Value) {
+            String[] SplitValues = Value.split(",");
+            int SessionTime = Integer.parseInt(SplitValues[4]);
+            return SessionTime &gt; 30;  // Keep records with SessionTime &gt; 30
+        }
+    }
+);
+
+// Write filtered records to output topic
+FilteredRecords.to(args[1]);</code>
+                </div>
+
+                <h4>Step-by-step flow:</h4>
+                <ol>
+                    <li><strong>StreamsBuilder:</strong> Creates the processing topology</li>
+                    <li><strong>stream(args[0]):</strong> Reads from input topic (e.g., "YouBuyyClickStreamData")</li>
+                    <li><strong>filter():</strong> Applies filtering logic using Predicate</li>
+                    <li><strong>Predicate logic:</strong>
+                        <ul>
+                            <li>Split CSV record by comma</li>
+                            <li>Extract SessionTime (5th field, index 4)</li>
+                            <li>Return true if SessionTime > 30 (keep record)</li>
+                            <li>Return false if SessionTime ≤ 30 (filter out)</li>
+                        </ul>
+                    </li>
+                    <li><strong>to(args[1]):</strong> Write filtered records to output topic</li>
+                </ol>
+
+                <h3>3. Starting the Stream Application</h3>
+                <div class="code-block">
+                    <code>// Create and start stream processing
+KafkaStreams streams = new KafkaStreams(clickStreamBuilder.build(), clickStreamConfig);
+streams.start();</code>
+                </div>
+                <p>This creates a continuously running application that processes messages in real-time as they arrive.</p>
+            </section>
+
+            <!-- Key Stream API Concepts -->
+            <section class="section">
+                <h2>Key Stream API Concepts</h2>
+
+                <h3>1. KStream vs KTable</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>KStream</h4>
+                        <ul>
+                            <li>Represents a stream of records</li>
+                            <li>Like a river of data flowing</li>
+                            <li>Each record is independent</li>
+                            <li>Used for event processing</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h4>KTable</h4>
+                        <ul>
+                            <li>Represents a table/changelog</li>
+                            <li>Current state of data</li>
+                            <li>Updates previous values</li>
+                            <li>Used for state management</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>2. Topology</h3>
+                <p>The stream processing logic forms a <strong>topology</strong> - a graph of processing nodes:</p>
+                <div class="flow">Input Topic → Filter → Output Topic</div>
+
+                <h3>3. Stateless vs Stateful Operations</h3>
+                <ul>
+                    <li><strong>Stateless</strong> (like filter): Each record processed independently</li>
+                    <li><strong>Stateful</strong> (like aggregations): Requires maintaining state across records</li>
+                </ul>
+
+                <h3>4. Real-time Processing</h3>
+                <p>Unlike batch processing, streams process data <strong>as it arrives</strong>, providing low-latency results.</p>
+            </section>
+
+            <!-- Stream Configuration Parameters -->
+            <section class="section">
+                <h2>Stream Configuration Parameters</h2>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Description</th>
+                                <th>Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="inline-code">APPLICATION_ID_CONFIG</span></td>
+                                <td>Unique stream app identifier</td>
+                                <td>Used for consumer group, state store naming</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">BOOTSTRAP_SERVERS_CONFIG</span></td>
+                                <td>Kafka broker addresses</td>
+                                <td>Same as producer configuration</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">DEFAULT_KEY_SERDE_CLASS_CONFIG</span></td>
+                                <td>Key serialization format</td>
+                                <td>Converts keys between objects and bytes</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">DEFAULT_VALUE_SERDE_CLASS_CONFIG</span></td>
+                                <td>Value serialization format</td>
+                                <td>Converts values between objects and bytes</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>Additional important configs:</strong><br>
+                    • <span class="inline-code">PROCESSING_GUARANTEE_CONFIG</span>: "exactly_once" or "at_least_once"<br>
+                    • <span class="inline-code">COMMIT_INTERVAL_MS_CONFIG</span>: How often to commit processed records<br>
+                    • <span class="inline-code">CACHE_MAX_BYTES_BUFFERING_CONFIG</span>: Memory for caching
+                </div>
+            </section>
+
+            <!-- Data Flow Examples -->
+            <section class="section">
+                <h2>Complete Data Flow Examples</h2>
+                
+                <h3>Example 1: Record Gets Filtered Out</h3>
+                <div class="alert alert-warning">
+                    <strong>Input record:</strong> <span class="inline-code">"customer123,product456,click,2023-01-01,25,session789"</span><br>
+                    • SessionTime = 25 seconds (index 4)<br>
+                    • Filter condition: 25 > 30? → <strong>False</strong> → Record filtered out
+                </div>
+
+                <h3>Example 2: Record Passes Filter</h3>
+                <div class="alert alert-success">
+                    <strong>Input record:</strong> <span class="inline-code">"customer456,product789,view,2023-01-01,45,session012"</span><br>
+                    • SessionTime = 45 seconds (index 4)<br>
+                    • Filter condition: 45 > 30? → <strong>True</strong> → Record passes to output topic
+                </div>
+
+                <h3>CSV Data Format</h3>
+                <p>The application expects CSV data in this format:</p>
+                <div class="code-block">
+                    <code>CustomerID,ProductID,Action,Date,SessionTime,SessionID
+customer001,product123,click,2023-01-01,45,session001
+customer002,product456,view,2023-01-01,25,session002
+customer003,product789,purchase,2023-01-01,60,session003</code>
+                </div>
+                <p>SessionTime is at index 4 (5th field) when split by comma.</p>
+            </section>
+
+            <!-- Running the Stream Application -->
+            <section class="section">
+                <h2>Running the Stream Application</h2>
+
+                <h3>Compilation</h3>
+                <div class="command-block">
+                    <code># Compile the Java code
+javac -cp "kafka-streams-libs/*" FilterStream.java</code>
+                </div>
+
+                <h3>Execution</h3>
+                <div class="command-block">
+                    <code># Run with input and output topics
+java -cp ".:kafka-streams-libs/*" FilterStream YouBuyyClickStreamData CleansedYouBuyyClickStreamData</code>
+                </div>
+
+                <h4>Command line arguments:</h4>
+                <ul>
+                    <li><span class="inline-code">args[0]</span>: Input topic name (YouBuyyClickStreamData)</li>
+                    <li><span class="inline-code">args[1]</span>: Output topic name (CleansedYouBuyyClickStreamData)</li>
+                </ul>
+
+                <h3>Complete Setup Process</h3>
+                <ol>
+                    <li><strong>Create input topic:</strong>
+                        <div class="command-block">
+                            <code>bin/kafka-topics.sh --create --zookeeper localhost:2181 --replication-factor 1 --partitions 1 --topic YouBuyyClickStreamData</code>
+                        </div>
+                    </li>
+                    
+                    <li><strong>Create output topic:</strong>
+                        <div class="command-block">
+                            <code>bin/kafka-topics.sh --create --zookeeper localhost:2181 --replication-factor 1 --partitions 1 --topic CleansedYouBuyyClickStreamData</code>
+                        </div>
+                    </li>
+                    
+                    <li><strong>Start the stream application</strong></li>
+                    
+                    <li><strong>Send test data to input topic:</strong>
+                        <div class="command-block">
+                            <code>bin/kafka-console-producer.sh --broker-list localhost:9092 --topic YouBuyyClickStreamData</code>
+                        </div>
+                    </li>
+                    
+                    <li><strong>Verify filtered output:</strong>
+                        <div class="command-block">
+                            <code>bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic CleansedYouBuyyClickStreamData --from-beginning</code>
+                        </div>
+                    </li>
+                </ol>
+            </section>
+
+            <!-- Integration with Machine Learning -->
+            <section class="section">
+                <h2>Integration with Machine Learning</h2>
+                
+                <div class="alert alert-info">
+                    <strong>Next Steps in the Pipeline:</strong><br>
+                    Apache Spark streaming applications will consume records from the cleansed topic (<span class="inline-code">CleansedYouBuyyClickStreamData</span>) and run Machine Learning algorithms to predict customer behavior.
+                </div>
+
+                <div class="flow">
+                    Raw Data → Kafka Topic → Stream Processing → Filtered Data → ML Pipeline → Predictions
+                </div>
+
+                <p>This creates a complete real-time analytics pipeline where:</p>
+                <ul>
+                    <li>Raw clickstream data is ingested into Kafka</li>
+                    <li>Stream processing filters and cleanses the data</li>
+                    <li>Clean data is made available for ML algorithms</li>
+                    <li>Predictions are generated in real-time</li>
+                </ul>
+            </section>
+
+            <!-- Hands-on Practice -->
+            <section class="section">
+                <h2>Hands-on Practice</h2>
+
+                <div class="alert alert-warning">
+                    <strong>🔧 Practice Exercise</strong>
+                    Try these exercises to master stream processing:
+                </div>
+
+                <h3>Exercise 1: Basic Filtering</h3>
+                <ol>
+                    <li>Set up the complete environment (topics, stream app)</li>
+                    <li>Send records with SessionTime values: 15, 35, 25, 45, 55</li>
+                    <li>Verify that only records with SessionTime > 30 appear in output</li>
+                </ol>
+
+                <h3>Exercise 2: Modify Filter Condition</h3>
+                <ol>
+                    <li>Change filter to <span class="inline-code">SessionTime > 60</span></li>
+                    <li>Test with the same data</li>
+                    <li>Observe different filtering behavior</li>
+                </ol>
+
+                <h3>Exercise 3: Different Data Fields</h3>
+                <ol>
+                    <li>Modify the code to filter by Action field (e.g., only "purchase")</li>
+                    <li>Test with mixed action types</li>
+                    <li>Verify filtering works on text fields</li>
+                </ol>
+            </section>
+
+            <!-- Navigation -->
+            <section class="page-nav">
+                <a href="configuration.html">← Previous: Configuration</a>
+                <a href="advanced-concepts.html">Next: Advanced Concepts →</a>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Apache Kafka Complete Revision Notes</p>
+            <p>Stream API and Real-time Processing</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Topic Creation and Console Producer - Apache Kafka</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>Topic Creation and Console Producer</h1>
+            <p>Learn the fundamentals of creating Kafka topics and publishing messages</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <div class="nav-content">
+                <a href="index.html" class="nav-item">Home</a>
+                <a href="topic-creation.html" class="nav-item active">Topic Creation</a>
+                <a href="producer-api.html" class="nav-item">Producer API</a>
+                <a href="configuration.html" class="nav-item">Configuration</a>
+                <a href="stream-api.html" class="nav-item">Stream API</a>
+                <a href="advanced-concepts.html" class="nav-item">Advanced Concepts</a>
+                <a href="mcq-answers.html" class="nav-item">MCQ Answers</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            
+            <!-- Create Kafka Topic Section -->
+            <section class="section">
+                <h2>Create Kafka Topic</h2>
+                
+                <p>The first step in working with Kafka is creating a topic where messages will be stored and organized.</p>
+
+                <div class="command-block">
+                    <code># Creates topic with one partition and replication factor as 1
+bin/kafka-topics.sh --create --zookeeper localhost:2181 --replication-factor 1 --partitions 1 --topic YouBuyyClickStreamData</code>
+                </div>
+
+                <h3>Command Breakdown</h3>
+                <ul>
+                    <li><span class="inline-code">bin/kafka-topics.sh</span>: Built-in script for topic management</li>
+                    <li><span class="inline-code">--create</span>: Creates a new topic</li>
+                    <li><span class="inline-code">--zookeeper localhost:2181</span>: Connects to ZooKeeper for topic creation</li>
+                    <li><span class="inline-code">--replication-factor 1</span>: Keep exactly one copy of data</li>
+                    <li><span class="inline-code">--partitions 1</span>: Create exactly one partition</li>
+                    <li><span class="inline-code">--topic YouBuyyClickStreamData</span>: Topic name</li>
+                </ul>
+
+                <div class="alert alert-success">
+                    <strong>Result:</strong> Topic created with one partition and replication factor 1.
+                </div>
+
+                <h3>Understanding the Parameters</h3>
+                
+                <h4>Partitions</h4>
+                <p>With <span class="inline-code">--partitions 1</span>, all messages go into a single partition. This means:</p>
+                <ul>
+                    <li>All messages are processed in order</li>
+                    <li>Limited parallelism (only one consumer can read)</li>
+                    <li>Good for small-scale applications or learning</li>
+                </ul>
+
+                <h4>Replication Factor</h4>
+                <p>With <span class="inline-code">--replication-factor 1</span>, there is a single copy of the data:</p>
+                <ul>
+                    <li>No fault tolerance (if broker fails, data is lost)</li>
+                    <li>Suitable for development environments</li>
+                    <li>Production should use replication factor ≥ 3</li>
+                </ul>
+
+                <h3>Step-by-Step Flow</h3>
+                <ol>
+                    <li>You run the command</li>
+                    <li>The script contacts ZooKeeper at <span class="inline-code">localhost:2181</span></li>
+                    <li>A topic named <span class="inline-code">YouBuyyClickStreamData</span> is registered</li>
+                    <li>Topic is created with specified partition and replication settings</li>
+                </ol>
+            </section>
+
+            <!-- Console Producer Section -->
+            <section class="section">
+                <h2>Publish Messages (Console Producer)</h2>
+                
+                <p>Once the topic is created, you can start publishing messages using the console producer.</p>
+
+                <div class="command-block">
+                    <code># Connects to Kafka broker and allows publishing messages to the topic
+bin/kafka-console-producer.sh --broker-list localhost:9092 --topic YouBuyyClickStreamData</code>
+                </div>
+
+                <h3>Command Breakdown</h3>
+                <ul>
+                    <li><span class="inline-code">bin/kafka-console-producer.sh</span>: Built-in Kafka script for sending messages</li>
+                    <li><span class="inline-code">--broker-list localhost:9092</span>: Connects to Kafka broker at port 9092</li>
+                    <li><span class="inline-code">--topic YouBuyyClickStreamData</span>: Target topic for messages</li>
+                </ul>
+
+                <h3>How It Works</h3>
+                <ol>
+                    <li>After running the command, your terminal waits for input</li>
+                    <li>Every line you type and press Enter becomes one message</li>
+                    <li>Messages are sent to <span class="inline-code">YouBuyyClickStreamData</span> via the broker</li>
+                    <li>The producer connects to the broker at <span class="inline-code">localhost:9092</span></li>
+                </ol>
+
+                <div class="alert alert-info">
+                    <strong>Note:</strong> <span class="inline-code">kafka-console-producer.sh</span> comes with Kafka by default. You can also build custom producer applications using Kafka's programming APIs if needed.
+                </div>
+
+                <h3>Example Usage</h3>
+                <p>After running the producer command, you can type messages like:</p>
+                
+                <div class="code-block">
+                    <code>customer123,product456,click,2023-01-01,45,session789
+customer456,product123,view,2023-01-01,30,session012
+customer789,product789,purchase,2023-01-01,120,session345</code>
+                </div>
+
+                <p>Each line becomes a separate message in the topic.</p>
+            </section>
+
+            <!-- Practical Exercise Section -->
+            <section class="section">
+                <h2>Hands-on Practice</h2>
+                
+                <div class="alert alert-warning">
+                    <strong>Prerequisites:</strong><br>
+                    • Kafka should be installed and running<br>
+                    • ZooKeeper should be running on port 2181<br>
+                    • Kafka broker should be running on port 9092
+                </div>
+
+                <h3>Step-by-Step Practice</h3>
+                <ol>
+                    <li><strong>Create the topic:</strong>
+                        <div class="command-block">
+                            <code>bin/kafka-topics.sh --create --zookeeper localhost:2181 --replication-factor 1 --partitions 1 --topic YouBuyyClickStreamData</code>
+                        </div>
+                    </li>
+                    
+                    <li><strong>Verify topic creation:</strong>
+                        <div class="command-block">
+                            <code>bin/kafka-topics.sh --list --zookeeper localhost:2181</code>
+                        </div>
+                    </li>
+                    
+                    <li><strong>Start the console producer:</strong>
+                        <div class="command-block">
+                            <code>bin/kafka-console-producer.sh --broker-list localhost:9092 --topic YouBuyyClickStreamData</code>
+                        </div>
+                    </li>
+                    
+                    <li><strong>Type test messages:</strong>
+                        <ul>
+                            <li>Type "click1" and press Enter</li>
+                            <li>Type "click2" and press Enter</li>
+                            <li>Type "click3" and press Enter</li>
+                        </ul>
+                    </li>
+                    
+                    <li><strong>Exit producer:</strong> Press Ctrl+C to stop the producer</li>
+                </ol>
+
+                <h3>Verification</h3>
+                <p>To verify messages were sent, you can start a console consumer in another terminal:</p>
+                
+                <div class="command-block">
+                    <code>bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic YouBuyyClickStreamData --from-beginning</code>
+                </div>
+
+                <p>This will display all messages that were sent to the topic.</p>
+            </section>
+
+            <!-- Navigation -->
+            <section class="page-nav">
+                <a href="index.html">← Back to Home</a>
+                <a href="producer-api.html">Next: Producer API →</a>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Apache Kafka Complete Revision Notes</p>
+            <p>Topic Creation and Console Producer</p>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Concepts - Apache Kafka</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>Advanced Kafka Concepts</h1>
+            <p>Master replication, retention, data migration, and enterprise-level Kafka features</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <div class="nav-content">
+                <a href="index.html" class="nav-item">Home</a>
+                <a href="topic-creation.html" class="nav-item">Topic Creation</a>
+                <a href="producer-api.html" class="nav-item">Producer API</a>
+                <a href="configuration.html" class="nav-item">Configuration</a>
+                <a href="stream-api.html" class="nav-item">Stream API</a>
+                <a href="advanced-concepts.html" class="nav-item active">Advanced Concepts</a>
+                <a href="mcq-answers.html" class="nav-item">MCQ Practice</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            
+            <!-- Kafka Replication -->
+            <section class="section">
+                <h2>How Kafka Replicates Real-time Events</h2>
+                
+                <p>Kafka ensures data durability and fault tolerance through its replication mechanism. Understanding replication is crucial for building reliable streaming applications.</p>
+
+                <h3>Replication Architecture</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>Leader Partition</h4>
+                        <ul>
+                            <li>Receives all producer writes</li>
+                            <li>Serves all consumer reads</li>
+                            <li>Maintains the authoritative log</li>
+                            <li>Coordinates with followers</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Follower Partitions</h4>
+                        <ul>
+                            <li>Continuously fetch from leader</li>
+                            <li>Maintain identical copies</li>
+                            <li>Can become leader if needed</li>
+                            <li>Provide fault tolerance</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3>Replication Process Flow</h3>
+                <div class="flow">
+                    Producer → Leader Partition → Followers Fetch → All Replicas Synchronized
+                </div>
+
+                <h4>Detailed Replication Steps:</h4>
+                <ol>
+                    <li><strong>Producer sends message:</strong> Only to the leader partition</li>
+                    <li><strong>Leader writes to log:</strong> Message appended to leader's log</li>
+                    <li><strong>Followers fetch continuously:</strong> Pull new messages from leader</li>
+                    <li><strong>Leader tracks sync status:</strong> Monitors which followers are caught up</li>
+                    <li><strong>Message considered committed:</strong> When all In-Sync Replicas (ISR) have the message</li>
+                </ol>
+
+                <h3>In-Sync Replicas (ISR)</h3>
+                <div class="alert alert-info">
+                    <strong>What are ISR?</strong><br>
+                    In-Sync Replicas are followers that are caught up with the leader. Only ISR replicas participate in leader election and acknowledgment decisions.
+                </div>
+
+                <h4>ISR Management:</h4>
+                <ul>
+                    <li>Replicas that fall behind are removed from ISR</li>
+                    <li>Replicas that catch up are added back to ISR</li>
+                    <li>Leader election only considers ISR replicas</li>
+                    <li>Acknowledgment waits for all ISR replicas</li>
+                </ul>
+
+                <h3>Replication Example</h3>
+                <p>Topic with replication factor 3:</p>
+                <div class="code-block">
+                    <code>Topic: my-topic, Partition: 0
+Leader: Broker-1
+Followers: Broker-2, Broker-3
+ISR: [Broker-1, Broker-2, Broker-3]
+
+Message Flow:
+1. Producer → Broker-1 (Leader)
+2. Broker-1 writes to local log
+3. Broker-2 & Broker-3 fetch from Broker-1
+4. All brokers have the message
+5. Message is committed</code>
+                </div>
+            </section>
+
+            <!-- Topic Retention Configuration -->
+            <section class="section">
+                <h2>Configure Kafka Topic Retention Period</h2>
+                
+                <p>Retention policies control how long Kafka keeps messages before deleting them. Proper retention configuration is essential for storage management and data availability.</p>
+
+                <h3>Types of Retention Policies</h3>
+
+                <h4>1. Time-based Retention</h4>
+                <div class="command-block">
+                    <code># Set retention to 7 days (in milliseconds)
+bin/kafka-topics.sh --alter --topic MyTopic --config retention.ms=604800000
+
+# Set retention using hours
+bin/kafka-topics.sh --alter --topic MyTopic --config retention.hours=168
+
+# Set retention using minutes
+bin/kafka-topics.sh --alter --topic MyTopic --config retention.minutes=10080</code>
+                </div>
+
+                <h4>2. Size-based Retention</h4>
+                <div class="command-block">
+                    <code># Retain maximum 1GB per partition
+bin/kafka-topics.sh --alter --topic MyTopic --config retention.bytes=1073741824
+
+# Retain maximum 500MB per partition
+bin/kafka-topics.sh --alter --topic MyTopic --config retention.bytes=524288000</code>
+                </div>
+
+                <h4>3. Retention at Topic Creation</h4>
+                <div class="command-block">
+                    <code># Create topic with 1-day retention
+bin/kafka-topics.sh --create --topic MyTopic --config retention.ms=86400000 --replication-factor 3 --partitions 3</code>
+                </div>
+
+                <h3>Retention Policy Examples</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Use Case</th>
+                                <th>Retention Setting</th>
+                                <th>Configuration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Real-time Analytics</td>
+                                <td>1 hour</td>
+                                <td><span class="inline-code">retention.hours=1</span></td>
+                            </tr>
+                            <tr>
+                                <td>Daily Batch Processing</td>
+                                <td>7 days</td>
+                                <td><span class="inline-code">retention.hours=168</span></td>
+                            </tr>
+                            <tr>
+                                <td>Audit Logs</td>
+                                <td>30 days</td>
+                                <td><span class="inline-code">retention.hours=720</span></td>
+                            </tr>
+                            <tr>
+                                <td>Event Sourcing</td>
+                                <td>Infinite</td>
+                                <td><span class="inline-code">retention.ms=-1</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>⚠️ Important Notes:</strong><br>
+                    • Default retention: 7 days (168 hours)<br>
+                    • Use <span class="inline-code">retention.ms=-1</span> for infinite retention<br>
+                    • Size and time retention work together (whichever limit is hit first)<br>
+                    • Retention cleanup happens periodically, not immediately
+                </div>
+            </section>
+
+            <!-- Simple Producer Example -->
+            <section class="section">
+                <h2>Simple Java Producer Example</h2>
+                
+                <p>Here's a streamlined producer example that demonstrates key concepts:</p>
+
+                <div class="code-block">
+                    <code>import org.apache.kafka.clients.producer.*;
+import java.util.Properties;
+
+public class SimpleProducer {
+    public static void main(String[] args) {
+        // Configuration
+        Properties props = new Properties();
+        props.put("bootstrap.servers", "localhost:9092");
+        props.put("key.serializer", "org.apache.kafka.common.serialization.StringSerializer");
+        props.put("value.serializer", "org.apache.kafka.common.serialization.StringSerializer");
+        props.put("acks", "all");
+        props.put("batch.size", 16384);
+        props.put("linger.ms", 10);
+        
+        // Create producer
+        KafkaProducer&lt;String, String&gt; producer = new KafkaProducer&lt;&gt;(props);
+        
+        try {
+            for (int i = 0; i < 100; i++) {
+                ProducerRecord&lt;String, String&gt; record = 
+                    new ProducerRecord&lt;&gt;("my-topic", "key-" + i, "message-" + i);
+                
+                // Send with callback
+                producer.send(record, new Callback() {
+                    @Override
+                    public void onCompletion(RecordMetadata metadata, Exception exception) {
+                        if (exception != null) {
+                            exception.printStackTrace();
+                        } else {
+                            System.out.println("Sent: " + metadata.topic() + 
+                                             ", partition: " + metadata.partition() + 
+                                             ", offset: " + metadata.offset());
+                        }
+                    }
+                });
+            }
+        } finally {
+            producer.close();
+        }
+    }
+}</code>
+                </div>
+
+                <h3>Key Features Demonstrated:</h3>
+                <ul>
+                    <li><strong>Asynchronous sending:</strong> Non-blocking message production</li>
+                    <li><strong>Callback handling:</strong> Success/failure notification</li>
+                    <li><strong>Metadata access:</strong> Topic, partition, and offset information</li>
+                    <li><strong>Resource cleanup:</strong> Proper producer shutdown</li>
+                </ul>
+            </section>
+
+            <!-- RDBMS to Kafka Migration -->
+            <section class="section">
+                <h2>RDBMS to Kafka Migration</h2>
+                
+                <p>Migrating data from relational databases to Kafka enables real-time data streaming and event-driven architectures.</p>
+
+                <h3>Using Kafka Connect JDBC Source Connector</h3>
+                <p>The most common and reliable method for RDBMS integration:</p>
+
+                <div class="code-block">
+                    <code>{
+  "name": "jdbc-source-connector",
+  "config": {
+    "connector.class": "io.confluent.connect.jdbc.JdbcSourceConnector",
+    "connection.url": "jdbc:mysql://localhost:3306/mydb",
+    "connection.user": "username",
+    "connection.password": "password",
+    "table.whitelist": "customers,orders,products",
+    "mode": "incrementing",
+    "incrementing.column.name": "id",
+    "topic.prefix": "mysql-",
+    "poll.interval.ms": 1000,
+    "batch.max.rows": 500
+  }
+}</code>
+                </div>
+
+                <h4>Configuration Explained:</h4>
+                <ul>
+                    <li><strong>connection.url:</strong> Database JDBC connection string</li>
+                    <li><strong>table.whitelist:</strong> Tables to monitor and sync</li>
+                    <li><strong>mode:</strong> How to detect changes (incrementing, timestamp, bulk)</li>
+                    <li><strong>incrementing.column.name:</strong> Column for detecting new rows</li>
+                    <li><strong>topic.prefix:</strong> Prefix for generated topic names</li>
+                </ul>
+
+                <h3>Deploy the Connector</h3>
+                <div class="command-block">
+                    <code># Start the connector
+curl -X POST -H "Content-Type: application/json" \
+  --data @jdbc-connector.json \
+  http://localhost:8083/connectors
+
+# Check connector status
+curl http://localhost:8083/connectors/jdbc-source-connector/status</code>
+                </div>
+
+                <h3>Result</h3>
+                <div class="alert alert-success">
+                    <strong>Automatic Topic Creation:</strong><br>
+                    • Table <span class="inline-code">customers</span> → Topic <span class="inline-code">mysql-customers</span><br>
+                    • Table <span class="inline-code">orders</span> → Topic <span class="inline-code">mysql-orders</span><br>
+                    • Table <span class="inline-code">products</span> → Topic <span class="inline-code">mysql-products</span><br>
+                    • Real-time sync of new and updated records
+                </div>
+
+                <h3>Different Sync Modes</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Mode</th>
+                                <th>Use Case</th>
+                                <th>Requirements</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Incrementing</td>
+                                <td>Tables with auto-increment ID</td>
+                                <td>Incrementing integer column</td>
+                            </tr>
+                            <tr>
+                                <td>Timestamp</td>
+                                <td>Tables with update timestamp</td>
+                                <td>Timestamp column updated on changes</td>
+                            </tr>
+                            <tr>
+                                <td>Bulk</td>
+                                <td>Full table sync periodically</td>
+                                <td>No special columns needed</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- NoSQL to Kafka Migration -->
+            <section class="section">
+                <h2>NoSQL to Kafka Migration</h2>
+                
+                <p>Integrating NoSQL databases like MongoDB with Kafka for real-time data streaming.</p>
+
+                <h3>MongoDB Connector Configuration</h3>
+                <div class="code-block">
+                    <code>{
+  "name": "mongo-source-connector",
+  "config": {
+    "connector.class": "com.mongodb.kafka.connect.MongoSourceConnector",
+    "connection.uri": "mongodb://localhost:27017",
+    "database": "inventory",
+    "collection": "products",
+    "topic.prefix": "mongo",
+    "poll.max.batch.size": 1000,
+    "poll.await.time.ms": 5000,
+    "pipeline": "[{\"$match\": {\"status\": \"active\"}}]",
+    "change.stream.full.document": "updateLookup"
+  }
+}</code>
+                </div>
+
+                <h4>MongoDB-Specific Features:</h4>
+                <ul>
+                    <li><strong>Change Streams:</strong> Real-time change detection</li>
+                    <li><strong>Pipeline:</strong> Filter documents using MongoDB aggregation</li>
+                    <li><strong>Full Document:</strong> Include complete document in changes</li>
+                    <li><strong>Batch Processing:</strong> Efficient bulk operations</li>
+                </ul>
+
+                <h3>Custom Python Approach</h3>
+                <p>For more control or custom logic:</p>
+
+                <div class="code-block">
+                    <code>from pymongo import MongoClient
+from kafka import KafkaProducer
+import json
+import time
+
+# MongoDB connection
+mongo_client = MongoClient('mongodb://localhost:27017/')
+db = mongo_client['inventory']
+collection = db['products']
+
+# Kafka producer
+producer = KafkaProducer(
+    bootstrap_servers=['localhost:9092'],
+    value_serializer=lambda x: json.dumps(x, default=str).encode('utf-8'),
+    key_serializer=lambda x: x.encode('utf-8') if x else None
+)
+
+def stream_changes():
+    # Watch for changes using change streams
+    with collection.watch() as stream:
+        for change in stream:
+            # Extract document and operation type
+            doc = change.get('fullDocument', {})
+            operation = change['operationType']
+            doc_id = str(change['documentKey']['_id'])
+            
+            # Create message
+            message = {
+                'operation': operation,
+                'document': doc,
+                'timestamp': change['clusterTime']
+            }
+            
+            # Send to Kafka
+            producer.send(
+                topic='mongo-products',
+                key=doc_id,
+                value=message
+            )
+            
+            print(f"Sent {operation} for document {doc_id}")
+
+def stream_existing_data():
+    # Stream existing documents
+    for document in collection.find({"status": "active"}):
+        doc_id = str(document['_id'])
+        
+        producer.send(
+            topic='mongo-products',
+            key=doc_id,
+            value=document
+        )
+        
+        time.sleep(0.01)  # Rate limiting
+
+if __name__ == "__main__":
+    try:
+        # Stream existing data first
+        print("Streaming existing documents...")
+        stream_existing_data()
+        
+        # Then watch for changes
+        print("Watching for changes...")
+        stream_changes()
+        
+    except KeyboardInterrupt:
+        print("Stopping...")
+    finally:
+        producer.close()
+        mongo_client.close()</code>
+                </div>
+
+                <h3>Other NoSQL Databases</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <h4>Cassandra</h4>
+                        <ul>
+                            <li>DataStax Kafka Connector</li>
+                            <li>CDC (Change Data Capture)</li>
+                            <li>Bulk data export</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h4>DynamoDB</h4>
+                        <ul>
+                            <li>DynamoDB Streams</li>
+                            <li>AWS Lambda integration</li>
+                            <li>Kinesis to Kafka bridge</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Redis</h4>
+                        <ul>
+                            <li>Redis Streams</li>
+                            <li>Custom connectors</li>
+                            <li>Pub/Sub integration</li>
+                        </ul>
+                    </div>
+                    <div class="feature-card">
+                        <h4>Elasticsearch</h4>
+                        <ul>
+                            <li>Elasticsearch Sink Connector</li>
+                            <li>Real-time indexing</li>
+                            <li>Search and analytics</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Best Practices -->
+            <section class="section">
+                <h2>Advanced Best Practices</h2>
+
+                <div class="alert alert-success">
+                    <strong>🎯 Production Deployment Guidelines</strong>
+                    <ul>
+                        <li><strong>Replication Factor:</strong> Use 3+ for production topics</li>
+                        <li><strong>Min ISR:</strong> Set to at least 2 for fault tolerance</li>
+                        <li><strong>Monitoring:</strong> Monitor ISR, lag, and throughput</li>
+                        <li><strong>Retention:</strong> Set based on business requirements and storage capacity</li>
+                        <li><strong>Partitioning:</strong> Plan partition count based on expected throughput</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>⚠️ Common Pitfalls to Avoid</strong>
+                    <ul>
+                        <li>Single-replica topics in production</li>
+                        <li>Insufficient monitoring of replication lag</li>
+                        <li>Ignoring ISR shrinkage alerts</li>
+                        <li>Over-partitioning small topics</li>
+                        <li>Not planning for data growth in retention</li>
+                    </ul>
+                </div>
+
+                <h3>Monitoring Key Metrics</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Description</th>
+                                <th>Alert Threshold</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>ISR Shrink Rate</td>
+                                <td>Replicas falling out of sync</td>
+                                <td>&gt; 0 consistently</td>
+                            </tr>
+                            <tr>
+                                <td>Replication Lag</td>
+                                <td>Delay in follower replication</td>
+                                <td>&gt; 1000 messages</td>
+                            </tr>
+                            <tr>
+                                <td>Under Replicated Partitions</td>
+                                <td>Partitions with insufficient replicas</td>
+                                <td>&gt; 0</td>
+                            </tr>
+                            <tr>
+                                <td>Leader Election Rate</td>
+                                <td>Frequency of leadership changes</td>
+                                <td>&gt; 10 per hour</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Navigation -->
+            <section class="page-nav">
+                <a href="stream-api.html">← Previous: Stream API</a>
+                <a href="mcq-answers.html">Next: MCQ Practice →</a>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Apache Kafka Complete Revision Notes</p>
+            <p>Advanced Concepts and Enterprise Practices</p>
+        </div>
+    </footer>
+</body>
+</html>

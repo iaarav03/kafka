@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuration Parameters - Apache Kafka</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>Configuration Parameters</h1>
+            <p>Master essential Kafka configuration settings and their purposes</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <div class="nav-content">
+                <a href="index.html" class="nav-item">Home</a>
+                <a href="topic-creation.html" class="nav-item">Topic Creation</a>
+                <a href="producer-api.html" class="nav-item">Producer API</a>
+                <a href="configuration.html" class="nav-item active">Configuration</a>
+                <a href="stream-api.html" class="nav-item">Stream API</a>
+                <a href="advanced-concepts.html" class="nav-item">Advanced Concepts</a>
+                <a href="mcq-answers.html" class="nav-item">MCQ Practice</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            
+            <!-- Overview Section -->
+            <section class="section">
+                <h2>Configuration Parameters Overview</h2>
+                
+                <p>Kafka producers require various configuration parameters to operate correctly. These parameters control everything from broker connections to message serialization and delivery guarantees.</p>
+
+                <div class="alert alert-info">
+                    <strong>Why Configuration Matters</strong>
+                    Proper configuration ensures optimal performance, reliability, and compatibility with your specific use case. Each parameter serves a specific purpose in the message production pipeline.
+                </div>
+            </section>
+
+            <!-- Main Configuration Table -->
+            <section class="section">
+                <h2>Essential Producer Configuration Parameters</h2>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Description</th>
+                                <th>Example Values</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="inline-code">bootstrap.servers</span></td>
+                                <td>Host and port of brokers in the Kafka cluster</td>
+                                <td>10.188.9.92:9092, localhost:9092</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">key.serializer</span></td>
+                                <td>Serialize class for the key part of the message</td>
+                                <td>LongSerializer.class, StringSerializer.class</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">value.serializer</span></td>
+                                <td>Serialize class for the value part of the message</td>
+                                <td>LongSerializer.class, StringSerializer.class</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">batch.size</span></td>
+                                <td>Size of the batch of messages published in one go</td>
+                                <td>6785439, 9876354</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">acks</span></td>
+                                <td>This parameter assures full commit of the records</td>
+                                <td>"all", "1", "0"</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">log.retention.ms</span></td>
+                                <td>Retention period of messages on Kafka cluster (milliseconds)</td>
+                                <td>604800000 (7 days)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">log.retention.minutes</span></td>
+                                <td>Retention period of messages on Kafka cluster (minutes)</td>
+                                <td>10080 (7 days)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">log.retention.hours</span></td>
+                                <td>Retention period of messages on Kafka cluster (hours)</td>
+                                <td>168 (7 days)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Detailed Parameter Explanations -->
+            <section class="section">
+                <h2>Detailed Parameter Explanations</h2>
+
+                <h3>1. bootstrap.servers</h3>
+                <p><strong>Purpose:</strong> Tells the producer where to find Kafka brokers in the cluster.</p>
+                <div class="code-block">
+                    <code>props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");</code>
+                </div>
+                <ul>
+                    <li>Can specify multiple brokers separated by commas for fault tolerance</li>
+                    <li>Producer uses this list to discover all brokers in the cluster</li>
+                    <li>Only needs 2-3 brokers in the list, not all brokers</li>
+                </ul>
+
+                <h3>2. key.serializer & value.serializer</h3>
+                <p><strong>Purpose:</strong> Converts message keys and values into bytes before sending to Kafka.</p>
+                <div class="code-block">
+                    <code>props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());</code>
+                </div>
+                <ul>
+                    <li><strong>StringSerializer:</strong> For text data</li>
+                    <li><strong>IntegerSerializer:</strong> For integer values</li>
+                    <li><strong>LongSerializer:</strong> For long values</li>
+                    <li><strong>ByteArraySerializer:</strong> For binary data</li>
+                </ul>
+
+                <h3>3. batch.size</h3>
+                <p><strong>Purpose:</strong> Groups multiple messages together before sending to improve efficiency.</p>
+                <div class="code-block">
+                    <code>props.put(ProducerConfig.BATCH_SIZE_CONFIG, 16384);</code>
+                </div>
+                <ul>
+                    <li>Higher batch size = fewer network calls but more memory usage</li>
+                    <li>Lower batch size = more network calls but lower latency</li>
+                    <li>Default: 16384 bytes (16KB)</li>
+                </ul>
+
+                <h3>4. acks (Acknowledgment)</h3>
+                <p><strong>Purpose:</strong> Controls how many broker acknowledgments the producer requires.</p>
+                <div class="code-block">
+                    <code>props.put(ProducerConfig.ACKS_CONFIG, "all");</code>
+                </div>
+                <ul>
+                    <li><strong>"0":</strong> No acknowledgment (fire and forget)</li>
+                    <li><strong>"1":</strong> Leader acknowledgment only</li>
+                    <li><strong>"all":</strong> Wait for all in-sync replicas to acknowledge</li>
+                </ul>
+
+                <h3>5. Retention Parameters</h3>
+                <p><strong>Purpose:</strong> Control how long Kafka keeps messages before deleting them.</p>
+                <div class="command-block">
+                    <code># Set retention to 7 days using different units
+--config retention.ms=604800000
+--config retention.minutes=10080
+--config retention.hours=168</code>
+                </div>
+                <ul>
+                    <li>Can specify in milliseconds, minutes, or hours</li>
+                    <li>Default retention: 7 days (168 hours)</li>
+                    <li>Older messages are automatically deleted</li>
+                </ul>
+            </section>
+
+            <!-- Configuration in Practice -->
+            <section class="section">
+                <h2>Configuration in Practice</h2>
+
+                <h3>Complete Producer Configuration Example</h3>
+                <div class="code-block">
+                    <code>Properties props = new Properties();
+
+// Essential configurations
+props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+
+// Performance configurations
+props.put(ProducerConfig.BATCH_SIZE_CONFIG, 16384);
+props.put(ProducerConfig.LINGER_MS_CONFIG, 10);
+props.put(ProducerConfig.BUFFER_MEMORY_CONFIG, 33554432);
+
+// Reliability configurations
+props.put(ProducerConfig.ACKS_CONFIG, "all");
+props.put(ProducerConfig.RETRIES_CONFIG, 3);
+props.put(ProducerConfig.RETRY_BACKOFF_MS_CONFIG, 100);
+
+// Identification
+props.put(ProducerConfig.CLIENT_ID_CONFIG, "my-producer");</code>
+                </div>
+
+                <h3>Topic-Level Retention Configuration</h3>
+                <div class="command-block">
+                    <code># Set retention when creating topic
+bin/kafka-topics.sh --create --topic my-topic --config retention.ms=86400000
+
+# Modify retention for existing topic
+bin/kafka-topics.sh --alter --topic my-topic --config retention.hours=24</code>
+                </div>
+            </section>
+
+            <!-- Additional Important Configurations -->
+            <section class="section">
+                <h2>Additional Important Configurations</h2>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Purpose</th>
+                                <th>Default/Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="inline-code">client.id</span></td>
+                                <td>Identifies the producer for logging and monitoring</td>
+                                <td>"my-producer"</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">linger.ms</span></td>
+                                <td>Time to wait for additional messages before sending batch</td>
+                                <td>0 (no delay)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">buffer.memory</span></td>
+                                <td>Total memory available for buffering</td>
+                                <td>33554432 (32MB)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">retries</span></td>
+                                <td>Number of retries for failed sends</td>
+                                <td>2147483647 (max int)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">retry.backoff.ms</span></td>
+                                <td>Time to wait between retry attempts</td>
+                                <td>100ms</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Best Practices -->
+            <section class="section">
+                <h2>Configuration Best Practices</h2>
+
+                <div class="alert alert-success">
+                    <strong>🎯 Production Recommendations</strong>
+                    <ul>
+                        <li><strong>acks="all":</strong> For maximum durability</li>
+                        <li><strong>retries > 0:</strong> Handle transient failures</li>
+                        <li><strong>enable.idempotence=true:</strong> Prevent duplicate messages</li>
+                        <li><strong>batch.size:</strong> Tune based on throughput needs</li>
+                        <li><strong>linger.ms > 0:</strong> Improve batching efficiency</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>⚠️ Common Mistakes to Avoid</strong>
+                    <ul>
+                        <li>Using <span class="inline-code">acks="0"</span> in production (data loss risk)</li>
+                        <li>Setting batch.size too small (poor performance)</li>
+                        <li>Not configuring proper serializers</li>
+                        <li>Ignoring retention settings (storage issues)</li>
+                        <li>Not setting client.id (difficult debugging)</li>
+                    </ul>
+                </div>
+
+                <h3>Environment-Specific Configurations</h3>
+
+                <h4>Development Environment</h4>
+                <div class="code-block">
+                    <code>// Fast feedback, less durability
+props.put(ProducerConfig.ACKS_CONFIG, "1");
+props.put(ProducerConfig.BATCH_SIZE_CONFIG, 1024);
+props.put(ProducerConfig.LINGER_MS_CONFIG, 0);</code>
+                </div>
+
+                <h4>Production Environment</h4>
+                <div class="code-block">
+                    <code>// Maximum durability and performance
+props.put(ProducerConfig.ACKS_CONFIG, "all");
+props.put(ProducerConfig.ENABLE_IDEMPOTENCE_CONFIG, true);
+props.put(ProducerConfig.BATCH_SIZE_CONFIG, 16384);
+props.put(ProducerConfig.LINGER_MS_CONFIG, 5);</code>
+                </div>
+            </section>
+
+            <!-- Hands-on Practice -->
+            <section class="section">
+                <h2>Hands-on Practice</h2>
+
+                <div class="alert alert-info">
+                    <strong>🔧 Practice Exercise</strong>
+                    Create a producer with different configurations and observe the behavior:
+                </div>
+
+                <h3>Exercise 1: Compare Batch Sizes</h3>
+                <ol>
+                    <li>Create producer with <span class="inline-code">batch.size=1</span></li>
+                    <li>Create producer with <span class="inline-code">batch.size=16384</span></li>
+                    <li>Send 1000 messages and compare performance</li>
+                </ol>
+
+                <h3>Exercise 2: Test Acknowledgment Levels</h3>
+                <ol>
+                    <li>Send messages with <span class="inline-code">acks="0"</span></li>
+                    <li>Send messages with <span class="inline-code">acks="all"</span></li>
+                    <li>Compare throughput and reliability</li>
+                </ol>
+
+                <h3>Exercise 3: Retention Testing</h3>
+                <div class="command-block">
+                    <code># Create topic with 1-minute retention
+bin/kafka-topics.sh --create --topic test-retention --config retention.ms=60000
+
+# Send messages and wait to see them expire</code>
+                </div>
+            </section>
+
+            <!-- Navigation -->
+            <section class="page-nav">
+                <a href="producer-api.html">← Previous: Producer API</a>
+                <a href="stream-api.html">Next: Stream API →</a>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Apache Kafka Complete Revision Notes</p>
+            <p>Configuration Parameters and Best Practices</p>
+        </div>
+    </footer>
+</body>
+</html>

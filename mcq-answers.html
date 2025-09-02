@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCQ Answers - Apache Kafka</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>MCQ Answers</h1>
+            <p>Quick revision with multiple choice questions and answers</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <div class="nav-content">
+                <a href="index.html" class="nav-item">Home</a>
+                <a href="topic-creation.html" class="nav-item">Topic Creation</a>
+                <a href="producer-api.html" class="nav-item">Producer API</a>
+                <a href="configuration.html" class="nav-item">Configuration</a>
+                <a href="stream-api.html" class="nav-item">Stream API</a>
+                <a href="advanced-concepts.html" class="nav-item">Advanced Concepts</a>
+                <a href="mcq-answers.html" class="nav-item active">MCQ Practice</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            
+            <!-- Topic Creation MCQs -->
+            <section class="section">
+                <h2>Topic Creation & Console Producer</h2>
+                
+                <div class="mcq-container">
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q1: Which script is used to create a topic?</div>
+                        <div class="mcq-answer">Answer: b) kafka-topics.sh</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q2: In the topic creation command, how many partitions are created?</div>
+                        <div class="mcq-answer">Answer: a) 1</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q3: Which option connects the producer to the broker?</div>
+                        <div class="mcq-answer">Answer: b) --broker-list</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q4: What does --replication-factor 1 mean?</div>
+                        <div class="mcq-answer">Answer: a) One copy of the data</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Producer API MCQs -->
+            <section class="section">
+                <h2>Producer API</h2>
+                
+                <div class="mcq-container">
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q1: What does Producer API enable clients to do?</div>
+                        <div class="mcq-answer">Answer: b) Create log structure, read from log files, publish to topics</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q2: In the code, what is used as the message key?</div>
+                        <div class="mcq-answer">Answer: b) CustomerID (columns[0])</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q3: Which serializer is used for both keys and values?</div>
+                        <div class="mcq-answer">Answer: a) StringSerializer</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q4: What does args[1] represent in ProducerRecord?</div>
+                        <div class="mcq-answer">Answer: b) Topic name</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Configuration Parameters MCQs -->
+            <section class="section">
+                <h2>Configuration Parameters</h2>
+                
+                <div class="mcq-container">
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q1: Which parameter specifies where to find Kafka brokers?</div>
+                        <div class="mcq-answer">Answer: b) bootstrap.servers</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q2: What does batch.size control?</div>
+                        <div class="mcq-answer">Answer: b) Size of message batch published in one go</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q3: What does acks="all" mean?</div>
+                        <div class="mcq-answer">Answer: a) Wait for all replicas to acknowledge</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q4: Which parameters control message retention time?</div>
+                        <div class="mcq-answer">Answer: b) log.retention.ms, log.retention.minutes, log.retention.hours</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stream API MCQs -->
+            <section class="section">
+                <h2>Stream API</h2>
+                
+                <div class="mcq-container">
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q1: What does KStream represent?</div>
+                        <div class="mcq-answer">Answer: b) Stream of records</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q2: In the filter logic, which array index contains SessionTime?</div>
+                        <div class="mcq-answer">Answer: b) 4</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q3: What does `return SessionTime > 30` do?</div>
+                        <div class="mcq-answer">Answer: b) Keeps records > 30</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q4: Which config identifies the stream application?</div>
+                        <div class="mcq-answer">Answer: b) APPLICATION_ID_CONFIG</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Advanced Concepts MCQs -->
+            <section class="section">
+                <h2>Advanced Concepts</h2>
+                
+                <div class="mcq-container">
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q1: In replication, who receives messages from producers?</div>
+                        <div class="mcq-answer">Answer: b) Leader</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q2: Default retention period in Kafka?</div>
+                        <div class="mcq-answer">Answer: b) 7 days</div>
+                    </div>
+                    
+                    <div class="mcq-item">
+                        <div class="mcq-question">Q3: Which tool is commonly used for RDBMS to Kafka migration?</div>
+                        <div class="mcq-answer">Answer: a) Kafka Connect</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Reference Section -->
+            <section class="section">
+                <h2>Quick Reference for Exam</h2>
+                
+                <div class="alert alert-success">
+                    <h3>Key Points to Remember</h3>
+                    <ul>
+                        <li><strong>Default Scripts:</strong> kafka-topics.sh, kafka-console-producer.sh</li>
+                        <li><strong>Default Ports:</strong> ZooKeeper (2181), Kafka Broker (9092)</li>
+                        <li><strong>Message Format:</strong> &lt;Key, Value&gt; pairs</li>
+                        <li><strong>Serializers:</strong> StringSerializer for text data</li>
+                        <li><strong>Stream Processing:</strong> KStream for data streams, real-time processing</li>
+                        <li><strong>Replication:</strong> Leader receives, followers replicate</li>
+                        <li><strong>Retention:</strong> Default 7 days (168 hours)</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-info">
+                    <h3>Common Configuration Parameters</h3>
+                    <ul>
+                        <li><strong>bootstrap.servers:</strong> Broker addresses</li>
+                        <li><strong>key.serializer / value.serializer:</strong> Data conversion</li>
+                        <li><strong>batch.size:</strong> Message batching for efficiency</li>
+                        <li><strong>acks:</strong> Acknowledgment requirements</li>
+                        <li><strong>APPLICATION_ID_CONFIG:</strong> Stream app identifier</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-warning">
+                    <h3>Important Commands</h3>
+                    <ul>
+                        <li><strong>Create Topic:</strong> --create --zookeeper localhost:2181</li>
+                        <li><strong>Producer:</strong> --broker-list localhost:9092</li>
+                        <li><strong>Consumer:</strong> --bootstrap-server localhost:9092</li>
+                        <li><strong>List Topics:</strong> --list --zookeeper localhost:2181</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Navigation -->
+            <section class="page-nav">
+                <a href="advanced-concepts.html">← Previous: Advanced Concepts</a>
+                <a href="index.html">Back to Home</a>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Apache Kafka Complete Revision Notes</p>
+            <p>MCQ Practice for Exam Preparation</p>
+        </div>
+    </footer>
+</body>
+</html>

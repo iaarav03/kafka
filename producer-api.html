@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Producer API - Apache Kafka</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>Producer API</h1>
+            <p>Build custom Java applications to publish messages to Kafka</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <div class="nav-content">
+                <a href="index.html" class="nav-item">Home</a>
+                <a href="topic-creation.html" class="nav-item">Topic Creation</a>
+                <a href="producer-api.html" class="nav-item active">Producer API</a>
+                <a href="configuration.html" class="nav-item">Configuration</a>
+                <a href="stream-api.html" class="nav-item">Stream API</a>
+                <a href="advanced-concepts.html" class="nav-item">Advanced Concepts</a>
+                <a href="mcq-answers.html" class="nav-item">MCQ Answers</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            
+            <!-- What is Producer API Section -->
+            <section class="section">
+                <h2>What is Producer API?</h2>
+                
+                <p>The Producer API is used to create custom producer applications that can:</p>
+                <ul>
+                    <li><strong>Create their own log structure:</strong> Design custom data formats</li>
+                    <li><strong>Read messages from existing log files:</strong> Process historical data</li>
+                    <li><strong>Publish messages to specific topics and partitions:</strong> Control message routing</li>
+                </ul>
+
+                <div class="alert alert-info">
+                    <strong>Why Use Producer API?</strong><br>
+                    While console producers are great for testing, real applications need custom logic for data processing, error handling, and integration with business systems.
+                </div>
+            </section>
+
+            <!-- Complete Java Producer Code Section -->
+            <section class="section">
+                <h2>Complete Java Producer Code</h2>
+                
+                <p>This example reads clickstream data from a CSV file and publishes it to a Kafka topic.</p>
+
+                <div class="code-block">
+                    <code>package com.project.kafka.ProducerPackage;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Properties;
+import java.util.Scanner;
+import java.util.regex.Pattern;
+import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.common.serialization.StringSerializer;
+
+public class Producer {
+    // List of brokers in Kafka cluster
+    private final static String BOOTSTRAP_SERVERS = "localhost:9092";
+    
+    // Method to create producer object
+    private static KafkaProducer&lt;String, String&gt; createProducer() {
+        // Create Configuration properties object
+        Properties propsClickStream = new Properties();
+        
+        // Kafka broker topic details
+        propsClickStream.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, BOOTSTRAP_SERVERS);
+        propsClickStream.put(ProducerConfig.CLIENT_ID_CONFIG, "ClickStreamProducer");
+        
+        // Serialization class details
+        propsClickStream.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, 
+                           StringSerializer.class.getName());                
+        propsClickStream.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, 
+                           StringSerializer.class.getName());
+                
+        return new KafkaProducer&lt;String, String&gt;(propsClickStream);
+    }
+    
+    public static void main(String[] args) throws InterruptedException, FileNotFoundException {
+        final KafkaProducer&lt;String, String&gt; clickStreamProducer = createProducer();
+        
+        // Read the messages from a file
+        Scanner streamInput = new Scanner(new File(args[0]));
+        
+        // Read the records from a file and publish to Kafka topic
+        while (streamInput.hasNextLine()) {
+            String Record = streamInput.nextLine();
+            String[] columns = Record.split(Pattern.quote(","));
+            
+            // Message written to kafka partition in &lt;key, Value&gt; structure
+            // args[1] - Topic name
+            // columns[0] - first field &lt;CustomerID&gt; is used as Key
+            // Record - complete record as value
+            final ProducerRecord&lt;String, String&gt; record = 
+                new ProducerRecord&lt;String, String&gt;(args[1], columns[0], Record);
+            
+            clickStreamProducer.send(record);
+        }
+        System.out.println("Completed producing records");
+    }
+}</code>
+                </div>
+            </section>
+
+            <!-- Code Breakdown Section -->
+            <section class="section">
+                <h2>Code Breakdown</h2>
+
+                <h3>1. Package and Imports</h3>
+                <div class="code-block">
+                    <code>package com.project.kafka.ProducerPackage;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Properties;
+import java.util.Scanner;
+import java.util.regex.Pattern;
+import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.common.serialization.StringSerializer;</code>
+                </div>
+                <p>Imports necessary Java and Kafka classes for file reading, producer creation, and string serialization.</p>
+
+                <h3>2. Bootstrap Server Configuration</h3>
+                <div class="code-block">
+                    <code>private final static String BOOTSTRAP_SERVERS = "localhost:9092";</code>
+                </div>
+                <p>Defines the Kafka broker address (same as we used in console producer).</p>
+
+                <h3>3. createProducer() Method</h3>
+                <div class="code-block">
+                    <code>private static KafkaProducer&lt;String, String&gt; createProducer() {
+    Properties propsClickStream = new Properties();
+    
+    // Kafka broker details
+    propsClickStream.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, BOOTSTRAP_SERVERS);
+    
+    // Client identification
+    propsClickStream.put(ProducerConfig.CLIENT_ID_CONFIG, "ClickStreamProducer");
+    
+    // Serialization classes
+    propsClickStream.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, 
+                       StringSerializer.class.getName());                
+    propsClickStream.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, 
+                       StringSerializer.class.getName());
+            
+    return new KafkaProducer&lt;String, String&gt;(propsClickStream);
+}</code>
+                </div>
+
+                <h4>What each property does:</h4>
+                <ul>
+                    <li><span class="inline-code">BOOTSTRAP_SERVERS_CONFIG</span>: Tells producer where Kafka brokers are located</li>
+                    <li><span class="inline-code">CLIENT_ID_CONFIG</span>: Gives this producer a unique name for identification</li>
+                    <li><span class="inline-code">KEY_SERIALIZER_CLASS_CONFIG</span>: Converts keys to strings before sending</li>
+                    <li><span class="inline-code">VALUE_SERIALIZER_CLASS_CONFIG</span>: Converts values to strings before sending</li>
+                </ul>
+
+                <h3>4. Main Method - File Reading and Publishing</h3>
+                <div class="code-block">
+                    <code>public static void main(String[] args) throws InterruptedException, FileNotFoundException {
+    final KafkaProducer&lt;String, String&gt; clickStreamProducer = createProducer();
+    
+    // Read messages from file
+    Scanner streamInput = new Scanner(new File(args[0]));
+    
+    // Process each line
+    while (streamInput.hasNextLine()) {
+        String Record = streamInput.nextLine();
+        String[] columns = Record.split(Pattern.quote(","));
+        
+        // Create producer record
+        final ProducerRecord&lt;String, String&gt; record = 
+            new ProducerRecord&lt;String, String&gt;(args[1], columns[0], Record);
+        
+        clickStreamProducer.send(record);
+    }
+    System.out.println("Completed producing records");
+}</code>
+                </div>
+
+                <h4>Step-by-step flow:</h4>
+                <ol>
+                    <li><strong>Create producer:</strong> Use <span class="inline-code">createProducer()</span> method</li>
+                    <li><strong>Open file:</strong> File path specified in <span class="inline-code">args[0]</span></li>
+                    <li><strong>Read each line:</strong> Scanner reads line by line from the file</li>
+                    <li><strong>Split data:</strong> Each line split by comma to get columns</li>
+                    <li><strong>Create record:</strong> ProducerRecord with:
+                        <ul>
+                            <li>Topic name: <span class="inline-code">args[1]</span></li>
+                            <li>Key: <span class="inline-code">columns[0]</span> (CustomerID)</li>
+                            <li>Value: <span class="inline-code">Record</span> (complete record)</li>
+                        </ul>
+                    </li>
+                    <li><strong>Send record:</strong> Message sent to Kafka</li>
+                    <li><strong>Repeat:</strong> Continue until file ends</li>
+                </ol>
+            </section>
+
+            <!-- Key Concepts Section -->
+            <section class="section">
+                <h2>Key Concepts</h2>
+
+                <h3>Kafka Message Format</h3>
+                <div class="alert alert-info">
+                    <strong>Key-Value Structure:</strong> Kafka stores messages as <span class="inline-code">&lt;Key, Value&gt;</span> pairs. This is a business decision based on your requirements.
+                </div>
+
+                <h4>In our example:</h4>
+                <ul>
+                    <li><strong>Key:</strong> CustomerID (<span class="inline-code">columns[0]</span>) - Used for partitioning</li>
+                    <li><strong>Value:</strong> Complete record - Contains all the data</li>
+                </ul>
+
+                <h3>Why Use CustomerID as Key?</h3>
+                <ul>
+                    <li><strong>Partitioning:</strong> Messages with same CustomerID go to same partition</li>
+                    <li><strong>Ordering:</strong> Ensures ordered processing per customer</li>
+                    <li><strong>Load balancing:</strong> Different customers distributed across partitions</li>
+                </ul>
+
+                <h3>File Processing</h3>
+                <p>The application expects CSV-like data format:</p>
+                <div class="code-block">
+                    <code>customer123,product456,click,2023-01-01,45,session789
+customer456,product123,view,2023-01-01,30,session012
+customer789,product789,purchase,2023-01-01,120,session345</code>
+                </div>
+                <p>Each field is separated by comma, and the first field (CustomerID) becomes the message key.</p>
+            </section>
+
+            <!-- Running the Application Section -->
+            <section class="section">
+                <h2>Running the Application</h2>
+
+                <h3>Prerequisites</h3>
+                <ul>
+                    <li>Java Development Kit (JDK) installed</li>
+                    <li>Kafka libraries in classpath</li>
+                    <li>Input CSV file with clickstream data</li>
+                    <li>Kafka broker running on localhost:9092</li>
+                </ul>
+
+                <h3>Compilation</h3>
+                <div class="command-block">
+                    <code># Compile the Java file
+javac -cp "kafka-libs/*" Producer.java</code>
+                </div>
+
+                <h3>Execution</h3>
+                <div class="command-block">
+                    <code># Run with input file and topic name
+java -cp ".:kafka-libs/*" Producer input_data.csv YouBuyyClickStreamData</code>
+                </div>
+
+                <h4>Command line arguments:</h4>
+                <ul>
+                    <li><span class="inline-code">args[0]</span>: Path to input CSV file</li>
+                    <li><span class="inline-code">args[1]</span>: Target Kafka topic name</li>
+                </ul>
+
+                <h3>Sample Input File (input_data.csv)</h3>
+                <div class="code-block">
+                    <code>customer001,product123,click,2023-01-01,45,session001
+customer002,product456,view,2023-01-01,30,session002
+customer001,product789,purchase,2023-01-01,120,session003
+customer003,product123,click,2023-01-01,25,session004</code>
+                </div>
+
+                <div class="alert alert-success">
+                    <strong>Expected Output:</strong> "Completed producing records" message will be displayed when all records are successfully sent to Kafka.
+                </div>
+            </section>
+
+            <!-- Hands-on Practice Section -->
+            <section class="section">
+                <h2>Hands-on Practice</h2>
+
+                <div class="alert alert-warning">
+                    <strong>Practice Steps:</strong><br>
+                    1. Create the Java file with the producer code<br>
+                    2. Prepare a CSV input file with sample data<br>
+                    3. Compile and run the application<br>
+                    4. Verify messages in Kafka using console consumer
+                </div>
+
+                <h3>Verification</h3>
+                <p>To verify messages were sent correctly, use the console consumer:</p>
+                <div class="command-block">
+                    <code>bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic YouBuyyClickStreamData --from-beginning</code>
+                </div>
+
+                <p>You should see all the records from your input file displayed in the consumer.</p>
+            </section>
+
+            <!-- Navigation -->
+            <section class="page-nav">
+                <a href="topic-creation.html">← Previous: Topic Creation</a>
+                <a href="configuration.html">Next: Configuration →</a>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Apache Kafka Complete Revision Notes</p>
+            <p>Producer API and Custom Java Applications</p>
+        </div>
+    </footer>
+</body>
+</html>

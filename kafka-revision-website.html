@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apache Kafka - Complete Revision Notes</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #3b82f6;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --code-bg: #1a1a1a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--bg-color);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Navigation */
+        .nav {
+            background: var(--card-bg);
+            padding: 1.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .nav-item {
+            background: var(--accent-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .nav-item:hover {
+            background: var(--secondary-color);
+            transform: translateY(-1px);
+        }
+
+        /* Main Content */
+        .main {
+            padding: 2rem 0;
+        }
+
+        .section {
+            background: var(--card-bg);
+            margin-bottom: 2rem;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .section h2 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .section h3 {
+            color: var(--secondary-color);
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 1.5rem 0 1rem 0;
+        }
+
+        .section h4 {
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 1rem 0 0.5rem 0;
+        }
+
+        /* Code Blocks */
+        .code-block {
+            background: var(--code-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            overflow-x: auto;
+            border: 1px solid #333;
+        }
+
+        .code-block code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: #f8f8f2;
+        }
+
+        .inline-code {
+            background: #f1f5f9;
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--primary-color);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        /* Lists */
+        ul, ol {
+            margin: 1rem 0;
+            padding-left: 2rem;
+        }
+
+        li {
+            margin: 0.5rem 0;
+        }
+
+        /* Alert Boxes */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            border-left: 4px solid;
+        }
+
+        .alert-info {
+            background: #eff6ff;
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .alert-success {
+            background: #f0fdf4;
+            border-color: var(--success-color);
+            color: #166534;
+        }
+
+        .alert-warning {
+            background: #fffbeb;
+            border-color: var(--warning-color);
+            color: #92400e;
+        }
+
+        /* MCQ Section */
+        .mcq-item {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 0.5rem 0;
+            border-left: 4px solid var(--success-color);
+        }
+
+        .mcq-question {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .mcq-answer {
+            color: var(--success-color);
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        /* Flow Diagram */
+        .flow {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            margin: 1rem 0;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--text-primary);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .section {
+                padding: 1.5rem;
+                margin-bottom: 1.5rem;
+            }
+            
+            .nav-content {
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding-bottom: 0.5rem;
+            }
+            
+            .code-block {
+                padding: 1rem;
+            }
+            
+            th, td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Highlight target section */
+        .section:target {
+            background: #eff6ff;
+            border-color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>Apache Kafka</h1>
+            <p>Complete Revision Notes - From Basics to Stream Processing</p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container">
+            <div class="nav-content">
+                <a href="#topic-creation" class="nav-item">Topic Creation</a>
+                <a href="#producer-api" class="nav-item">Producer API</a>
+                <a href="#configuration" class="nav-item">Configuration</a>
+                <a href="#stream-api" class="nav-item">Stream API</a>
+                <a href="#advanced-concepts" class="nav-item">Advanced Concepts</a>
+                <a href="#mcq-answers" class="nav-item">MCQ Answers</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            
+            <!-- Topic Creation Section -->
+            <section id="topic-creation" class="section">
+                <h2>1. Topic Creation and Console Producer</h2>
+                
+                <h3>Create Kafka Topic</h3>
+                <div class="code-block">
+                    <code># Creates topic with one partition and replication factor as 1
+bin/kafka-topics.sh --create --zookeeper localhost:2181 --replication-factor 1 --partitions 1 --topic YouBuyyClickStreamData</code>
+                </div>
+
+                <h4>Command breakdown:</h4>
+                <ul>
+                    <li><span class="inline-code">bin/kafka-topics.sh</span>: Built-in script for topic management</li>
+                    <li><span class="inline-code">--create</span>: Creates a new topic</li>
+                    <li><span class="inline-code">--zookeeper localhost:2181</span>: Connects to ZooKeeper for topic creation</li>
+                    <li><span class="inline-code">--replication-factor 1</span>: Keep exactly one copy of data</li>
+                    <li><span class="inline-code">--partitions 1</span>: Create exactly one partition</li>
+                    <li><span class="inline-code">--topic YouBuyyClickStreamData</span>: Topic name</li>
+                </ul>
+
+                <div class="alert alert-success">
+                    <strong>Result:</strong> Topic created with one partition and replication factor 1.
+                </div>
+
+                <h3>Publish Messages (Console Producer)</h3>
+                <div class="code-block">
+                    <code># Connects to Kafka broker and allows publishing messages to the topic
+bin/kafka-console-producer.sh --broker-list localhost:9092 --topic YouBuyyClickStreamData</code>
+                </div>
+
+                <h4>How it works:</h4>
+                <ul>
+                    <li>Connects to broker at <span class="inline-code">localhost:9092</span></li>
+                    <li>Every line you type becomes one message</li>
+                    <li>Messages sent to <span class="inline-code">YouBuyyClickStreamData</span> topic</li>
+                    <li><span class="inline-code">kafka-console-producer.sh</span> comes with Kafka by default</li>
+                </ul>
+            </section>
+
+            <!-- Producer API Section -->
+            <section id="producer-api" class="section">
+                <h2>2. Producer API and Custom Java Producer</h2>
+                
+                <h3>What is Producer API?</h3>
+                <p>Producer API enables clients to:</p>
+                <ul>
+                    <li>Create their own log structure</li>
+                    <li>Read messages from existing log files</li>
+                    <li>Publish messages to specific topics and partitions</li>
+                </ul>
+
+                <h3>Complete Java Producer Code</h3>
+                <div class="code-block">
+                    <code>package com.project.kafka.ProducerPackage;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.util.Properties;
+import java.util.Scanner;
+import java.util.regex.Pattern;
+import org.apache.kafka.clients.producer.KafkaProducer;
+import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.common.serialization.StringSerializer;
+
+public class Producer {
+    // List of brokers in Kafka cluster
+    private final static String BOOTSTRAP_SERVERS = "localhost:9092";
+    
+    // Method to create producer object
+    private static KafkaProducer&lt;String, String&gt; createProducer() {
+        // Create Configuration properties object
+        Properties propsClickStream = new Properties();
+        
+        // Kafka broker topic details
+        propsClickStream.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, BOOTSTRAP_SERVERS);
+        propsClickStream.put(ProducerConfig.CLIENT_ID_CONFIG, "ClickStreamProducer");
+        
+        // Serialization class details
+        propsClickStream.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());                
+        propsClickStream.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+                
+        return new KafkaProducer&lt;String, String&gt;(propsClickStream);
+    }
+    
+    public static void main(String[] args) throws InterruptedException, FileNotFoundException {
+        final KafkaProducer&lt;String, String&gt; clickStreamProducer = createProducer();
+        
+        // Read the messages from a file
+        Scanner streamInput = new Scanner(new File(args[0]));
+        
+        // Read the records from a file and publish to Kafka topic
+        while (streamInput.hasNextLine()) {
+            String Record = streamInput.nextLine();
+            String[] columns = Record.split(Pattern.quote(","));
+            
+            // Message written to kafka partition in &lt;key, Value&gt; structure
+            // args[1] - Topic name
+            // columns[0] - first field &lt;CustomerID&gt; is used as Key
+            // Record - complete record as value
+            final ProducerRecord&lt;String, String&gt; record = new ProducerRecord&lt;String, String&gt;(
+                    args[1], columns[0], Record);
+            
+            clickStreamProducer.send(record);
+        }
+        System.out.println("Completed producing records");
+    }
+}</code>
+                </div>
+
+                <h3>Code Flow:</h3>
+                <ol>
+                    <li>Create producer using <span class="inline-code">createProducer()</span></li>
+                    <li>Open file specified in <span class="inline-code">args[0]</span></li>
+                    <li>Read each line from file</li>
+                    <li>Split each line by comma to get columns</li>
+                    <li>Create <span class="inline-code">ProducerRecord</span> with topic, key (CustomerID), and value (complete record)</li>
+                    <li>Send record to Kafka</li>
+                    <li>Repeat until file ends</li>
+                </ol>
+
+                <div class="alert alert-info">
+                    <strong>Key Concepts:</strong><br>
+                    • <strong>Kafka Message Format:</strong> &lt;Key, Value&gt; pairs<br>
+                    • <strong>Business Decision:</strong> CustomerID as key, complete record as value<br>
+                    • <strong>File Processing:</strong> Reads CSV-like data, splits by comma
+                </div>
+
+                <p><strong>To run:</strong> <span class="inline-code">java Producer &lt;input_file&gt; &lt;topic_name&gt;</span></p>
+            </section>
+
+            <!-- Configuration Section -->
+            <section id="configuration" class="section">
+                <h2>3. Configuration Parameters</h2>
+                
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Description</th>
+                                <th>Example</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>bootstrap.servers</td>
+                                <td>Host and port of brokers in Kafka cluster</td>
+                                <td>10.188.9.92:9092, localhost:9092</td>
+                            </tr>
+                            <tr>
+                                <td>key.serializer</td>
+                                <td>Serialize class for message key</td>
+                                <td>LongSerializer.class, StringSerializer.class</td>
+                            </tr>
+                            <tr>
+                                <td>value.serializer</td>
+                                <td>Serialize class for message value</td>
+                                <td>LongSerializer.class, StringSerializer.class</td>
+                            </tr>
+                            <tr>
+                                <td>batch.size</td>
+                                <td>Size of message batch published in one go</td>
+                                <td>6785439, 9876354</td>
+                            </tr>
+                            <tr>
+                                <td>acks</td>
+                                <td>Assures full commit of records</td>
+                                <td>"all"</td>
+                            </tr>
+                            <tr>
+                                <td>log.retention.ms/minutes/hours</td>
+                                <td>Retention period of messages on Kafka cluster</td>
+                                <td>Time period in milliseconds, minutes or hours</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h3>Parameter Details:</h3>
+                <ul>
+                    <li><strong>bootstrap.servers:</strong> Tells producer where to find Kafka brokers</li>
+                    <li><strong>key.serializer:</strong> Converts message key into bytes before sending</li>
+                    <li><strong>value.serializer:</strong> Converts message value into bytes before sending</li>
+                    <li><strong>batch.size:</strong> Groups multiple messages for efficiency</li>
+                    <li><strong>acks:</strong> Controls broker acknowledgments ("all" = wait for all replicas)</li>
+                    <li><strong>log.retention:</strong> How long Kafka keeps messages before deleting</li>
+                </ul>
+            </section>
+
+            <!-- Stream API Section -->
+            <section id="stream-api" class="section">
+                <h2>4. Kafka Stream API - Filtering and Processing</h2>
+                
+                <h3>What is Stream API?</h3>
+                <p>Stream API is used to create simple applications and process Kafka data streams. It provides a client library with classes to:</p>
+                <ul>
+                    <li>Process the stream</li>
+                    <li>Split the stream into two</li>
+                    <li>Join two streams</li>
+                </ul>
+
+                <div class="alert alert-info">
+                    <strong>Enhanced explanation:</strong> Kafka Streams is a powerful library that lets you build real-time stream processing applications. Think of it as a pipeline where data flows through various transformations.
+                </div>
+
+                <h3>Complete Stream Processing Flow</h3>
+
+                <h4>Step 1: Create New Topic for Filtered Data</h4>
+                <div class="code-block">
+                    <code># Creating topic for cleansed/filtered records
+bin/kafka-topics.sh --create --zookeeper localhost:2181 --replication-factor 1 --partitions 1 --topic CleansedYouBuyyClickStreamData</code>
+                </div>
+                <p><strong>Purpose:</strong> This topic will store only the filtered records (SessionTime > 30 seconds).</p>
+
+                <h4>Step 2 & 3: Filter Records and Write to New Topic</h4>
+
+                <h4>Complete Java Stream Processing Code:</h4>
+                <div class="code-block">
+                    <code>package com.project.kafka.StreamPackage;
+import java.util.Properties;
+import org.apache.kafka.common.serialization.Serdes;
+import org.apache.kafka.streams.KafkaStreams;
+import org.apache.kafka.streams.StreamsBuilder;
+import org.apache.kafka.streams.StreamsConfig;
+import org.apache.kafka.streams.kstream.KStream;
+import org.apache.kafka.streams.kstream.Predicate;
+
+public class FilterStream {
+    public static void main(final String[] args) throws Exception {
+        
+        // Create configuration object with all parameters set
+        Properties clickStreamConfig = new Properties();
+        clickStreamConfig.put(StreamsConfig.APPLICATION_ID_CONFIG, "ClickStreamAnalysis");
+        clickStreamConfig.put(StreamsConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+        clickStreamConfig.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.String().getClass());
+        clickStreamConfig.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.String().getClass());
+        
+        // Create a stream builder
+        StreamsBuilder clickStreamBuilder = new StreamsBuilder();
+        
+        // Stream the messages from the specified Topic
+        KStream&lt;String, String&gt; StreamData = clickStreamBuilder.stream(args[0]);
+        
+        // Perform filter operation on SessionTime parameter
+        KStream&lt;String, String&gt; FilteredRecords = StreamData.filter(
+                new Predicate&lt;String, String&gt;() {
+                    // Filter the records where SessionTime is less than 30 seconds
+                    public boolean test(String Key, String Value) {
+                        String[] SplitValues = Value.split(",");
+                        int SessionTime = Integer.parseInt(SplitValues[4]);
+                        return SessionTime > 30;
+                    }
+                }
+        );
+        
+        // Write filtered records to a new topic
+        FilteredRecords.to(args[1]);
+                   
+        System.out.println("Cleansing the records is complete");
+        
+        // Create KafkaStreams object and start the process
+        KafkaStreams streams = new KafkaStreams(clickStreamBuilder.build(), clickStreamConfig);
+        streams.start();
+    }
+}</code>
+                </div>
+
+                <h3>Code Breakdown:</h3>
+
+                <h4>Configuration Setup</h4>
+                <div class="code-block">
+                    <code>Properties clickStreamConfig = new Properties();
+clickStreamConfig.put(StreamsConfig.APPLICATION_ID_CONFIG, "ClickStreamAnalysis");
+clickStreamConfig.put(StreamsConfig.BOOTSTRAP_SERVERS_CONFIG, "localhost:9092");
+clickStreamConfig.put(StreamsConfig.DEFAULT_KEY_SERDE_CLASS_CONFIG, Serdes.String().getClass());
+clickStreamConfig.put(StreamsConfig.DEFAULT_VALUE_SERDE_CLASS_CONFIG, Serdes.String().getClass());</code>
+                </div>
+
+                <h4>What each property does:</h4>
+                <ul>
+                    <li><span class="inline-code">APPLICATION_ID_CONFIG</span>: Unique identifier for this stream application</li>
+                    <li><span class="inline-code">BOOTSTRAP_SERVERS_CONFIG</span>: Kafka broker location (same as producer)</li>
+                    <li><span class="inline-code">DEFAULT_KEY_SERDE_CLASS_CONFIG</span>: How to serialize/deserialize keys (String format)</li>
+                    <li><span class="inline-code">DEFAULT_VALUE_SERDE_CLASS_CONFIG</span>: How to serialize/deserialize values (String format)</li>
+                </ul>
+
+                <h4>Stream Processing Logic</h4>
+                <div class="code-block">
+                    <code>// Create stream builder
+StreamsBuilder clickStreamBuilder = new StreamsBuilder();
+
+// Stream messages from input topic
+KStream&lt;String, String&gt; StreamData = clickStreamBuilder.stream(args[0]);
+
+// Filter operation
+KStream&lt;String, String&gt; FilteredRecords = StreamData.filter(
+    new Predicate&lt;String, String&gt;() {
+        public boolean test(String Key, String Value) {
+            String[] SplitValues = Value.split(",");
+            int SessionTime = Integer.parseInt(SplitValues[4]);
+            return SessionTime > 30;  // Keep records with SessionTime > 30
+        }
+    }
+);
+
+// Write filtered records to output topic
+FilteredRecords.to(args[1]);</code>
+                </div>
+
+                <h4>Step-by-step flow:</h4>
+                <ol>
+                    <li><strong>StreamsBuilder:</strong> Creates the processing topology</li>
+                    <li><strong>stream(args[0]):</strong> Reads from input topic (e.g., "YouBuyyClickStreamData")</li>
+                    <li><strong>filter():</strong> Applies filtering logic using Predicate</li>
+                    <li><strong>Predicate logic:</strong>
+                        <ul>
+                            <li>Split CSV record by comma</li>
+                            <li>Extract SessionTime (5th field, index 4)</li>
+                            <li>Return true if SessionTime > 30 (keep record)</li>
+                            <li>Return false if SessionTime ≤ 30 (filter out)</li>
+                        </ul>
+                    </li>
+                    <li><strong>to(args[1]):</strong> Write filtered records to output topic (e.g., "CleansedYouBuyyClickStreamData")</li>
+                </ol>
+
+                <h3>Key Stream API Concepts</h3>
+
+                <h4>1. KStream vs KTable</h4>
+                <ul>
+                    <li><strong>KStream:</strong> Represents a stream of records (like a river of data)</li>
+                    <li><strong>KTable:</strong> Represents a table/changelog (current state)</li>
+                </ul>
+
+                <h4>2. Topology</h4>
+                <p>The stream processing logic forms a <strong>topology</strong> - a graph of processing nodes:</p>
+                <div class="flow">Input Topic → Filter → Output Topic</div>
+
+                <h4>3. Stateless vs Stateful Operations</h4>
+                <ul>
+                    <li><strong>Stateless</strong> (like filter): Each record processed independently</li>
+                    <li><strong>Stateful</strong> (like aggregations): Requires maintaining state across records</li>
+                </ul>
+
+                <h4>4. Real-time Processing</h4>
+                <p>Unlike batch processing, streams process data <strong>as it arrives</strong>, providing low-latency results.</p>
+
+                <h3>Stream Configuration Parameters</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Description</th>
+                                <th>Purpose</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>APPLICATION_ID_CONFIG</td>
+                                <td>Unique stream app identifier</td>
+                                <td>Used for consumer group, state store naming</td>
+                            </tr>
+                            <tr>
+                                <td>BOOTSTRAP_SERVERS_CONFIG</td>
+                                <td>Kafka broker addresses</td>
+                                <td>Same as producer configuration</td>
+                            </tr>
+                            <tr>
+                                <td>DEFAULT_KEY_SERDE_CLASS_CONFIG</td>
+                                <td>Key serialization format</td>
+                                <td>Converts keys between objects and bytes</td>
+                            </tr>
+                            <tr>
+                                <td>DEFAULT_VALUE_SERDE_CLASS_CONFIG</td>
+                                <td>Value serialization format</td>
+                                <td>Converts values between objects and bytes</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>Additional important configs:</strong><br>
+                    • <span class="inline-code">PROCESSING_GUARANTEE_CONFIG</span>: "exactly_once" or "at_least_once"<br>
+                    • <span class="inline-code">COMMIT_INTERVAL_MS_CONFIG</span>: How often to commit processed records<br>
+                    • <span class="inline-code">CACHE_MAX_BYTES_BUFFERING_CONFIG</span>: Memory for caching
+                </div>
+
+                <h3>Complete Data Flow Example</h3>
+                
+                <div class="alert alert-info">
+                    <strong>Input record:</strong> <span class="inline-code">"customer123,product456,click,2023-01-01,25,session789"</span><br>
+                    • SessionTime = 25 seconds (index 4)<br>
+                    • Filter condition: 25 > 30? → <strong>False</strong> → Record filtered out
+                </div>
+
+                <div class="alert alert-success">
+                    <strong>Input record:</strong> <span class="inline-code">"customer456,product789,view,2023-01-01,45,session012"</span><br>
+                    • SessionTime = 45 seconds (index 4)<br>
+                    • Filter condition: 45 > 30? → <strong>True</strong> → Record passes to output topic
+                </div>
+
+                <h3>Running the Stream Application</h3>
+                <div class="code-block">
+                    <code># Compile the Java code
+javac -cp "kafka-streams-libs/*" FilterStream.java
+
+# Run with input and output topics
+java -cp ".:kafka-streams-libs/*" FilterStream YouBuyyClickStreamData CleansedYouBuyyClickStreamData</code>
+                </div>
+
+                <p><strong>Command line args:</strong></p>
+                <ul>
+                    <li><span class="inline-code">args[0]</span>: Input topic name</li>
+                    <li><span class="inline-code">args[1]</span>: Output topic name</li>
+                </ul>
+
+                <div class="alert alert-info">
+                    <strong>Integration with Machine Learning:</strong><br>
+                    Apache Spark streaming application will consume records from the cleansed topic (<span class="inline-code">CleansedYouBuyyClickStreamData</span>) and run Machine learning algorithms to predict customer behavior.
+                </div>
+            </section>
+
+            <!-- Advanced Concepts Section -->
+            <section id="advanced-concepts" class="section">
+                <h2>5. Advanced Kafka Concepts</h2>
+                
+                <h3>1. How Kafka Replicates Real-time Events</h3>
+                
+                <h4>Replication Process:</h4>
+                <ul>
+                    <li>Each partition has one <strong>leader</strong> and multiple <strong>followers</strong> (replicas)</li>
+                    <li>Producer sends messages only to <strong>leader partition</strong></li>
+                    <li>Leader writes message to its log</li>
+                    <li><strong>Followers continuously fetch</strong> messages from leader</li>
+                    <li><strong>In-Sync Replicas (ISR):</strong> Followers caught up with leader</li>
+                </ul>
+
+                <h4>Real-time Flow:</h4>
+                <ol>
+                    <li>Producer → Leader partition</li>
+                    <li>Leader writes to local log</li>
+                    <li>Followers pull from leader immediately</li>
+                    <li>Leader tracks which followers are in-sync</li>
+                    <li>Message considered "committed" when all ISR replicas have it</li>
+                </ol>
+
+                <h3>2. Configure Kafka Topic Retention Period</h3>
+                
+                <h4>Time-based retention:</h4>
+                <div class="code-block">
+                    <code># Set retention to 7 days
+bin/kafka-topics.sh --alter --topic MyTopic --config retention.ms=604800000
+
+# Or use hours/minutes
+--config retention.hours=168
+--config retention.minutes=10080</code>
+                </div>
+
+                <h4>Size-based retention:</h4>
+                <div class="code-block">
+                    <code># Retain max 1GB per partition
+--config retention.bytes=1073741824</code>
+                </div>
+
+                <h4>At topic creation:</h4>
+                <div class="code-block">
+                    <code>bin/kafka-topics.sh --create --topic MyTopic --config retention.ms=86400000</code>
+                </div>
+
+                <h3>3. Simple Java Producer Example</h3>
+                <div class="code-block">
+                    <code>import org.apache.kafka.clients.producer.*;
+import java.util.Properties;
+
+public class SimpleProducer {
+    public static void main(String[] args) {
+        Properties props = new Properties();
+        props.put("bootstrap.servers", "localhost:9092");
+        props.put("key.serializer", "org.apache.kafka.common.serialization.StringSerializer");
+        props.put("value.serializer", "org.apache.kafka.common.serialization.StringSerializer");
+        props.put("acks", "all");
+        props.put("batch.size", 16384);
+        
+        KafkaProducer&lt;String, String&gt; producer = new KafkaProducer&lt;&gt;(props);
+        
+        for (int i = 0; i < 100; i++) {
+            ProducerRecord&lt;String, String&gt; record = 
+                new ProducerRecord&lt;&gt;("my-topic", "key-" + i, "message-" + i);
+            
+            producer.send(record, (metadata, exception) -> {
+                if (exception != null) {
+                    exception.printStackTrace();
+                } else {
+                    System.out.println("Sent: " + metadata.topic() + 
+                                     ", partition: " + metadata.partition() + 
+                                     ", offset: " + metadata.offset());
+                }
+            });
+        }
+        producer.close();
+    }
+}</code>
+                </div>
+
+                <h3>4. RDBMS to Kafka Migration</h3>
+                
+                <h4>Using Kafka Connect JDBC Source Connector:</h4>
+                <div class="code-block">
+                    <code>{
+  "name": "jdbc-source-connector",
+  "config": {
+    "connector.class": "io.confluent.connect.jdbc.JdbcSourceConnector",
+    "connection.url": "jdbc:mysql://localhost:3306/mydb",
+    "connection.user": "username",
+    "connection.password": "password",
+    "table.whitelist": "customers,orders",
+    "mode": "incrementing",
+    "incrementing.column.name": "id",
+    "topic.prefix": "mysql-",
+    "poll.interval.ms": 1000
+  }
+}</code>
+                </div>
+
+                <h4>Start connector:</h4>
+                <div class="code-block">
+                    <code>curl -X POST -H "Content-Type: application/json" \
+  --data @jdbc-connector.json \
+  http://localhost:8083/connectors</code>
+                </div>
+
+                <h3>5. NoSQL to Kafka Migration</h3>
+                
+                <h4>MongoDB Connector config:</h4>
+                <div class="code-block">
+                    <code>{
+  "name": "mongo-source-connector",
+  "config": {
+    "connector.class": "com.mongodb.kafka.connect.MongoSourceConnector",
+    "connection.uri": "mongodb://localhost:27017",
+    "database": "inventory",
+    "collection": "products",
+    "topic.prefix": "mongo",
+    "poll.max.batch.size": 1000,
+    "poll.await.time.ms": 5000,
+    "pipeline": "[{\"$match\": {\"status\": \"active\"}}]"
+  }
+}</code>
+                </div>
+
+                <h4>Custom Python approach:</h4>
+                <div class="code-block">
+                    <code>from pymongo import MongoClient
+from kafka import KafkaProducer
+import json
+
+# MongoDB connection
+mongo_client = MongoClient('mongodb://localhost:27017/')
+db = mongo_client['inventory']
+collection = db['products']
+
+# Kafka producer
+producer = KafkaProducer(
+    bootstrap_servers=['localhost:9092'],
+    value_serializer=lambda x: json.dumps(x).encode('utf-8')
+)
+
+# Stream data
+for document in collection.find():
+    producer.send('mongo-products', value=document)
+
+producer.close()</code>
+                </div>
+            </section>
+
+            <!-- MCQ Answers Section -->
+            <section id="mcq-answers" class="section">
+                <h2>6. MCQ Answers</h2>
+                
+                <h3>Topic Creation & Console Producer:</h3>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q1: Which script is used to create a topic?</div>
+                    <div class="mcq-answer">Answer: b) kafka-topics.sh</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q2: In the topic creation command, how many partitions are created?</div>
+                    <div class="mcq-answer">Answer: a) 1</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q3: Which option connects the producer to the broker?</div>
+                    <div class="mcq-answer">Answer: b) --broker-list</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q4: What does --replication-factor 1 mean?</div>
+                    <div class="mcq-answer">Answer: a) One copy of the data</div>
+                </div>
+
+                <h3>Producer API:</h3>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q1: What does Producer API enable clients to do?</div>
+                    <div class="mcq-answer">Answer: b) Create log structure, read from log files, publish to topics</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q2: In the code, what is used as the message key?</div>
+                    <div class="mcq-answer">Answer: b) CustomerID (columns[0])</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q3: Which serializer is used for both keys and values?</div>
+                    <div class="mcq-answer">Answer: a) StringSerializer</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q4: What does args[1] represent in ProducerRecord?</div>
+                    <div class="mcq-answer">Answer: b) Topic name</div>
+                </div>
+
+                <h3>Configuration Parameters:</h3>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q1: Which parameter specifies where to find Kafka brokers?</div>
+                    <div class="mcq-answer">Answer: b) bootstrap.servers</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q2: What does batch.size control?</div>
+                    <div class="mcq-answer">Answer: b) Size of message batch published in one go</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q3: What does acks="all" mean?</div>
+                    <div class="mcq-answer">Answer: a) Wait for all replicas to acknowledge</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q4: Which parameters control message retention time?</div>
+                    <div class="mcq-answer">Answer: b) log.retention.ms, log.retention.minutes, log.retention.hours</div>
+                </div>
+
+                <h3>Stream API:</h3>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q1: What does KStream represent?</div>
+                    <div class="mcq-answer">Answer: b) Stream of records</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q2: In the filter logic, which array index contains SessionTime?</div>
+                    <div class="mcq-answer">Answer: b) 4</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q3: What does `return SessionTime > 30` do?</div>
+                    <div class="mcq-answer">Answer: b) Keeps records > 30</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q4: Which config identifies the stream application?</div>
+                    <div class="mcq-answer">Answer: b) APPLICATION_ID_CONFIG</div>
+                </div>
+
+                <h3>Advanced Concepts:</h3>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q1: In replication, who receives messages from producers?</div>
+                    <div class="mcq-answer">Answer: b) Leader</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q2: Default retention period in Kafka?</div>
+                    <div class="mcq-answer">Answer: b) 7 days</div>
+                </div>
+                <div class="mcq-item">
+                    <div class="mcq-question">Q3: Which tool is commonly used for RDBMS to Kafka migration?</div>
+                    <div class="mcq-answer">Answer: a) Kafka Connect</div>
+                </div>
+            </section>
+
+            <!-- Important Notes Section -->
+            <section class="section">
+                <h2>Important Notes</h2>
+                <div class="alert alert-success">
+                    <ul>
+                        <li>Kafka stores messages in <span class="inline-code">&lt;Key, Value&gt;</span> format</li>
+                        <li>Messages are decided based on business requirements</li>
+                        <li>Custom producers can be written using Kafka programming APIs</li>
+                        <li>Default retention period is 7 days (168 hours)</li>
+                        <li>Replication ensures fault tolerance and high availability</li>
+                        <li>Kafka Connect is the standard tool for data migration</li>
+                    </ul>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>Apache Kafka Complete Revision Notes - Generated for Exam Preparation</p>
+            <p>Keep this handy for revision and hands-on practice!</p>
+        </div>
+    </footer>
+
+    <!-- Prism.js for syntax highlighting -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.24.1/plugins/autoloader/prism-autoloader.min.js"></script>
+</body>
+</html>
